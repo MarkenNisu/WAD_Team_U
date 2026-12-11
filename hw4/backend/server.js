@@ -25,8 +25,27 @@ app.get('/api/health', (req, res) => {
     })
 })
 
-// Käivitame serveri
+ // Tagastab kõik andmebaasis olevad postitused
+app.get('/api/posts', async (req, res) => {
+    try {
+        // Küsime andmebaasist kõik postitused, uuemad enne
+        const result = await pool.query(
+            'SELECT id, body, created_at FROM posts ORDER BY created_at DESC, id DESC'
+        )
 
+        // Saadame andmebaasist saadud postitused JSON-vormingus
+        res.json(result.rows)
+
+    } catch (error) {
+        // Kui päring ebaõnnestub, tagastame veateate
+        console.error('Postituste laadimise viga:', error.message)
+        res.status(500).json({
+            error: 'Postituste laadimine ebaõnnestus'
+        })
+    }
+})
+
+// Käivitame serveri
 async function startServer() {
     try {
         // Kontrollime andmebaasiühendust
