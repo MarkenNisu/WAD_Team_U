@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import 'dotenv/config'
 import { pool } from './db.js'
+import { initDb } from './initDb.js'
 
 // Loome Express rakenduse
 const app = express()
@@ -25,12 +26,15 @@ app.get('/api/health', (req, res) => {
 })
 
 // Käivitame serveri
+
 async function startServer() {
     try {
-        // Kontrollime, kas andmebaas vastab
+        // Kontrollime andmebaasiühendust
         await pool.query('SELECT 1')
-
         console.log('PostgreSQL ühendus töötab!')
+
+        // Loome vajalikud tabelid
+        await initDb()
 
         // Käivitame serveri
         app.listen(PORT, () => {
@@ -38,7 +42,7 @@ async function startServer() {
         })
 
     } catch (error) {
-        console.error('Andmebaasi ühendamise viga:', error.message)
+        console.error('Serveri käivitamise viga:', error.message)
         process.exit(1)
     }
 }
