@@ -25,7 +25,7 @@ app.get('/api/health', (req, res) => {
     })
 })
 
- // Tagastab kõik andmebaasis olevad postitused
+// Tagastab kõik andmebaasis olevad postitused
 app.get('/api/posts', async (req, res) => {
     try {
         // Küsime andmebaasist kõik postitused, uuemad enne
@@ -44,6 +44,28 @@ app.get('/api/posts', async (req, res) => {
         })
     }
 })
+
+// Kustutab kõik postitused andmebaasist
+app.delete('/api/posts', async (req, res) => {
+    try {
+        // Kustutame kõik read posts tabelist
+        const result = await pool.query('DELETE FROM posts')
+
+        // Tagastame kustutatud postituste arvu
+        res.json({
+            message: 'All posts deleted successfully',
+            deletedCount: result.rowCount
+        })
+
+    } catch (error) {
+        console.error('Error deleting posts:', error.message)
+
+        res.status(500).json({
+            error: 'Failed to delete posts'
+        })
+    }
+})
+
 
 // Käivitame serveri
 async function startServer() {
