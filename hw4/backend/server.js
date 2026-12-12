@@ -3,6 +3,8 @@ import cors from 'cors'
 import 'dotenv/config'
 import { pool } from './db.js'
 import { initDb } from './initDb.js'
+import authRoutes from './authRoutes.js'
+import { authenticateToken } from './authmiddleware.js'
 
 // Loome Express rakenduse
 const app = express()
@@ -17,6 +19,7 @@ app.use(cors({
 
 // Võimaldab lugeda JSON-vormingus päringute sisu
 app.use(express.json())
+app.use('/api/auth', authRoutes)
 
 // Testimiseks lihtne API endpoint
 app.get('/api/health', (req, res) => {
@@ -26,7 +29,7 @@ app.get('/api/health', (req, res) => {
 })
 
 // Tagastab kõik andmebaasis olevad postitused
-app.get('/api/posts', async (req, res) => {
+app.get('/api/posts', authenticateToken, async (req, res) => {
     try {
         // Küsime andmebaasist kõik postitused, uuemad enne
         const result = await pool.query(
@@ -46,7 +49,7 @@ app.get('/api/posts', async (req, res) => {
 })
 
 // Kustutab kõik postitused andmebaasist
-app.delete('/api/posts', async (req, res) => {
+app.delete('/api/posts', authenticateToken, async (req, res) => {
     try {
         // Kustutame kõik read posts tabelist
         const result = await pool.query('DELETE FROM posts')
@@ -70,6 +73,11 @@ app.delete('/api/posts', async (req, res) => {
 // Käivitame serveri
 async function startServer() {
     try {
+        if (!process.env.JWT_SECRET ||
+        process.env.JWT_SECRET.length < 32) {
+
+        throw new Error('JWT_SECRET must contain at least 32 characters')
+        }
         // Kontrollime andmebaasiühendust
         await pool.query('SELECT 1')
         console.log('PostgreSQL ühendus töötab!')

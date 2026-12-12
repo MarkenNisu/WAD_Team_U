@@ -1,5 +1,10 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const message = ref('')
+const isSubmitting = ref(false)
 
 const email = ref('')
 const password = ref('')
@@ -33,12 +38,58 @@ function validatePassword() {
     errors.value.push('Must contain _')
   }
 }
+async function signup() {
+    message.value = ''
+
+    validatePassword()
+
+    if (errors.value.length > 0 || isSubmitting.value) {
+        return
+    }
+
+    isSubmitting.value = true
+
+    try {
+        const response = await fetch(
+            'http://localhost:3000/api/auth/signup', {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify({
+                    email: email.value,
+                    password: password.value
+                })
+            }
+        )
+
+        const data = await response.json()
+
+        if (!response.ok) {
+            throw new Error(data.error || 'Signup failed')
+        }
+
+        // Salvestame JWT tokeni
+        localStorage.setItem('token', data.token)
+
+        // Suuname kasutaja avalehele
+        router.replace('/')
+
+    } catch (error) {
+        message.value = error.message
+
+    } finally {
+        isSubmitting.value = false
+    }
+}
 </script>
 
 <template>
   <main class="signup-page">
     <h1>Sign Up</h1>
-    <form>
+    <form @submit.prevent="signup">
       <label for="email">Email</label>
       <input 
         id="email"
@@ -55,7 +106,11 @@ function validatePassword() {
         required
       >
 
-      <button type="button" @click="validatePassword">Signup</button>
+      <button type="submit" :disabled="isSubmitting">Signup</button>
+      <p v-if="message" class="errors">{{ message }}</p>
+      <RouterLink to="/login">
+        Already have an account? Login
+      </RouterLink>
 
       <div v-if="errors.length > 0" class="errors">
         <p>Password is not valid:</p>

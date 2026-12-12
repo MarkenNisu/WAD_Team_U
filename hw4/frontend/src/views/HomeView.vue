@@ -13,8 +13,17 @@ const message = ref('')
 // Laeme postitused backendist
 async function loadPosts() {
     try {
-        const response = await fetch('http://localhost:3000/api/posts')
-
+        const response = await fetch(
+    'http://localhost:3000/api/posts', {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                }
+            )
+            if (response.status === 401) {
+                logout()
+                return
+            }   
         // Kontrollime, kas päring õnnestus
         if (!response.ok) {
             throw new Error('Failed to load posts')
@@ -45,10 +54,19 @@ async function deleteAllPosts() {
 
     try {
         // Saadame backendile DELETE-päringu
-        const response = await fetch('http://localhost:3000/api/posts', {
-            method: 'DELETE'
-        })
+        const response = await fetch(
+            'http://localhost:3000/api/posts', {
+                method: 'DELETE',
 
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                }
+            }
+        )
+        if (response.status === 401) {
+            logout()
+            return
+        }
         // Kontrollime, kas kustutamine õnnestus
         if (!response.ok) {
             throw new Error('Failed to delete posts')

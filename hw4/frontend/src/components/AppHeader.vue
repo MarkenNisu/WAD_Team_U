@@ -3,10 +3,10 @@
   <header class="app-header">
     <h1>Post App</h1>
 
-    <nav>
+  <nav>
       <RouterLink to="/">Home</RouterLink>
-      <RouterLink to="/signup">Sign Up</RouterLink>
-    </nav>
+      <RouterLink to="/contacts">Contacts</RouterLink>
+  </nav>
   </header>
 </template>
 
