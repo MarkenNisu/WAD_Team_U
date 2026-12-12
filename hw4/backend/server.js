@@ -74,40 +74,83 @@ app.post('/api/posts', async (req, res) => {
         const body = req.body.body;
 
         const result = await pool.query(
-            'INSERT INTO posts (body) VALUES ($1) RETURNING*', 
+            'INSERT INTO posts (body) VALUES ($1) RETURNING *', 
             [body]
         );
         
         res.json(result.rows[0]);
     
     } catch (error) {
-        console.error('Error creating a post:', error.message)
+        console.error('Error creating a post:', error.message);
         res.status(500).json({
             error: 'Failed to create post'
-        })
+        });
     }
 })
 
 app.get('/api/posts/:id', async (req, res) => {
     try {
-        const { id } = req.params
+        const { id } = req.params;
         const result = await pool.query(
             'SELECT * FROM posts WHERE id=($1)',
-            [id])
+            [id]);
         
-        if (result.rows.length == 0) {
+        if (result.rows.length === 0) {
             return res.status(404).json({
                 error: 'Post not found'
-            })
+            });
+        }
+
+        res.json(result.rows[0]);
+    
+    } catch (error) {
+        console.error('Error getting post info:', error.message);
+        res.status(500).json({
+            error: 'Failed to get post info'
+        });
+    }
+})
+
+app.put('/api/posts/:id', async (req, res) => {
+    try {
+        const { id } = req.params;
+        const body = req.body.body;
+
+        const result = await pool.query(
+            'UPDATE posts SET body = $1 WHERE id = $2 RETURNING *',
+        [body, id]);
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({error: 'Post not found'})
         }
 
         res.json(result.rows[0])
-    
+
     } catch (error) {
-        console.error('Error getting post info:', error.message)
-        res.status(500).json({
-            error: 'Failed to get post info'
+        console.error('Error changing post info:', error.message)
+        res.status(500).json({error: 'Failed to change post info'})
+    }
+})
+
+app.delete('/api/posts/:id', async (req, res) => {
+    try {
+        const { id } = req.params
+        
+        const result = await pool.query(
+            'DELETE FROM posts WHERE id = $1', 
+            [id])
+        
+        if (result.rowCount === 0) {
+            return res.status(404).json({error: 'Post not found'})
+        }
+
+        res.json({
+            message: 'Post successfully deleted'
         })
+
+    } catch (error) {
+        console.error('Error deleteing post:', error.message)
+        res.status(500).json({error: 'Failed to delete post'})
     }
 })
 
