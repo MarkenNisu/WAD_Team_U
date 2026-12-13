@@ -69,7 +69,7 @@ app.delete('/api/posts', authenticateToken, async (req, res) => {
     }
 })
 
-app.post('/api/posts', async (req, res) => {
+app.post('/api/posts', authenticateToken, async (req, res) => {
     try {
         const body = req.body.body;
 
@@ -78,7 +78,7 @@ app.post('/api/posts', async (req, res) => {
             [body]
         );
         
-        res.json(result.rows[0]);
+        res.status(201).json(result.rows[0]);
     
     } catch (error) {
         console.error('Error creating a post:', error.message);
@@ -88,7 +88,7 @@ app.post('/api/posts', async (req, res) => {
     }
 })
 
-app.get('/api/posts/:id', async (req, res) => {
+app.get('/api/posts/:id', authenticateToken, async (req, res) => {
     try {
         const { id } = req.params;
         const result = await pool.query(
@@ -111,7 +111,7 @@ app.get('/api/posts/:id', async (req, res) => {
     }
 })
 
-app.put('/api/posts/:id', async (req, res) => {
+app.put('/api/posts/:id', authenticateToken, async (req, res) => {
     try {
         const { id } = req.params;
         const body = req.body.body;
@@ -132,7 +132,7 @@ app.put('/api/posts/:id', async (req, res) => {
     }
 })
 
-app.delete('/api/posts/:id', async (req, res) => {
+app.delete('/api/posts/:id', authenticateToken, async (req, res) => {
     try {
         const { id } = req.params
         
